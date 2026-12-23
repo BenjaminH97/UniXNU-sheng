@@ -157,6 +157,20 @@ jobs:
               ln -s "$bin" "$PWD/extra-tools/"
             done
             echo "$PWD/extra-tools" >> "$GITHUB_PATH"
+            # Some upstream drivers resolve brew --prefix llvm directly.
+            for formula in llvm lld; do
+              prefix=$(brew --prefix "$formula")
+              versioned=$(brew --prefix "$formula@20")
+              test "$prefix" = "$(brew --prefix)/opt/$formula"
+              test -d "$versioned/bin"
+              if [ ! -e "$prefix" ] && [ ! -L "$prefix" ]; then
+                ln -s "$versioned" "$prefix"
+              fi
+              test "$prefix" -ef "$versioned"
+            done
+            for binary in llvm-objcopy llvm-nm; do
+              "$(brew --prefix llvm)/bin/$binary" --version
+            done
           else
             brew install age dtc llvm lld cmake mtools ninja bison pkgconf rustup unifdef openssl@3 zstd blacktop/tap/ipsw glslang
             LLVM_PREFIX=$(brew --prefix llvm)
