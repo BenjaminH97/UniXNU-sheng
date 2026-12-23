@@ -6,7 +6,7 @@ on:
       runner:
         description: Standard public macOS runner
         type: choice
-        options: [macos-26, macos-15]
+        options: [macos-26, macos-15, macos-26-intel]
         default: macos-26
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   images:
     if: github.repository == 'BenjaminH97/UniXNU-sheng' && github.ref == 'refs/heads/sheng-dual-160'
-    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || 'macos-26' }}
+    runs-on: ${{ inputs.runner == 'macos-26-intel' && 'macos-26-intel' || inputs.runner == 'macos-15' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 360
     env:
       UNIXNU_IPSW_JOBS: 8
